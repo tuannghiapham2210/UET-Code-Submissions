@@ -9,7 +9,7 @@ import java.util.List;
  * Data Structures and Algorithms - Chapter 3.4: Hash Tables
  * Reference: Algorithms, 4th Edition by Robert Sedgewick and Kevin Wayne.
  *
- * This file provides templates for two fundamental hash table implementations:
+ * This file provides two fundamental hash table implementations:
  *
  * 1. SeparateChainingHashST<Key, Value> (Slides 17 - 23):
  *    - Collision resolution by maintaining an array of M linked lists (chains).
@@ -84,14 +84,13 @@ public class HashTable {
         /**
          * Modular hash function: maps a key to an integer index between 0 and m - 1 (Slide 12 & 18).
          * Formula: (key.hashCode() & 0x7fffffff) % m
-         *Masks off the sign bit to avoid negative indices (including the -2^31 bug).
+         * Masks off the sign bit to avoid negative indices (including the -2^31 bug).
          *
          * @param key the key to hash
          * @return array index between 0 and m - 1
          */
         private int hash(Key key) {
-            // TODO: Implement hash(Key key)
-            throw new UnsupportedOperationException("Not implemented yet");
+            return (key.hashCode() & 0x7fffffff) % m;
         }
 
         /**
@@ -100,14 +99,17 @@ public class HashTable {
          *
          * @param chains the new number of chains
          */
+        @SuppressWarnings("unchecked")
         private void resize(int chains) {
-            // TODO: Implement resize(int chains)
-            // Steps:
-            // 1. Create a temporary SeparateChainingHashST<Key, Value> temp = new SeparateChainingHashST<>(chains).
-            // 2. Iterate through all chains i = 0 .. m - 1 and all nodes x in st[i],
-            //    and insert each (key, val) pair into temp.
-            // 3. Copy temp.m, temp.n, and temp.st to this instance.
-            throw new UnsupportedOperationException("Not implemented yet");
+            SeparateChainingHashST<Key, Value> temp = new SeparateChainingHashST<>(chains);
+            for (int i = 0; i < m; i++) {
+                for (Node x = st[i]; x != null; x = x.next) {
+                    temp.put((Key) x.key, (Value) x.val);
+                }
+            }
+            this.m  = temp.m;
+            this.n  = temp.n;
+            this.st = temp.st;
         }
 
         /**
@@ -116,8 +118,7 @@ public class HashTable {
          * @return the number of key-value pairs
          */
         public int size() {
-            // TODO: Implement size()
-            throw new UnsupportedOperationException("Not implemented yet");
+            return n;
         }
 
         /**
@@ -126,8 +127,7 @@ public class HashTable {
          * @return {@code true} if empty, {@code false} otherwise
          */
         public boolean isEmpty() {
-            // TODO: Implement isEmpty()
-            throw new UnsupportedOperationException("Not implemented yet");
+            return size() == 0;
         }
 
         /**
@@ -138,17 +138,14 @@ public class HashTable {
          * @throws IllegalArgumentException if key is null
          */
         public boolean contains(Key key) {
-            // TODO: Implement contains(Key key)
-            throw new UnsupportedOperationException("Not implemented yet");
+            if (key == null) {
+                throw new IllegalArgumentException("argument to contains() is null");
+            }
+            return get(key) != null;
         }
 
         /**
          * Returns the value associated with the specified key (Slide 18).
-         *
-         * Steps:
-         * 1. Compute chain index: int i = hash(key).
-         * 2. Traverse chain st[i]: if key.equals(x.key), return (Value) x.val.
-         * 3. If not found in chain, return null.
          *
          * @param key the search key
          * @return the value associated with key, or null if not found
@@ -156,8 +153,16 @@ public class HashTable {
          */
         @SuppressWarnings("unchecked")
         public Value get(Key key) {
-            // TODO: Implement get(Key key)
-            throw new UnsupportedOperationException("Not implemented yet");
+            if (key == null) {
+                throw new IllegalArgumentException("argument to get() is null");
+            }
+            int i = hash(key);
+            for (Node x = st[i]; x != null; x = x.next) {
+                if (key.equals(x.key)) {
+                    return (Value) x.val;
+                }
+            }
+            return null;
         }
 
         /**
@@ -165,36 +170,66 @@ public class HashTable {
          * Overwrites the old value if the key is already present.
          * Deletes the key if the specified value is null.
          *
-         * Steps:
-         * 1. Check for null key (throw IllegalArgumentException) and null val (call delete).
-         * 2. Double table size m if average chain length n >= 8 * m (Slide 21).
-         * 3. Compute chain index: int i = hash(key).
-         * 4. Traverse chain st[i]: if key.equals(x.key), overwrite x.val = val and return.
-         * 5. Otherwise, prepend new Node(key, val, st[i]) to front of st[i] and increment n.
-         *
          * @param key the key
          * @param val the value
          * @throws IllegalArgumentException if key is null
          */
         public void put(Key key, Value val) {
-            // TODO: Implement put(Key key, Value val)
-            throw new UnsupportedOperationException("Not implemented yet");
+            if (key == null) {
+                throw new IllegalArgumentException("first argument to put() is null");
+            }
+            if (val == null) {
+                delete(key);
+                return;
+            }
+
+            // Double table size if average length of list >= 8 (Slide 21)
+            if (n >= 8 * m) {
+                resize(2 * m);
+            }
+
+            int i = hash(key);
+            for (Node x = st[i]; x != null; x = x.next) {
+                if (key.equals(x.key)) {
+                    x.val = val;
+                    return;
+                }
+            }
+            st[i] = new Node(key, val, st[i]);
+            n++;
         }
 
         /**
          * Removes the specified key and its associated value from this symbol table (Slide 21 & 22).
          *
-         * Steps:
-         * 1. Compute chain index: int i = hash(key).
-         * 2. Find and remove the node containing key from chain st[i], and decrement n.
-         * 3. Halve table size m if m > INIT_CAPACITY and n <= 2 * m (Slide 21).
-         *
          * @param key the key to remove
          * @throws IllegalArgumentException if key is null
          */
         public void delete(Key key) {
-            // TODO: Implement delete(Key key)
-            throw new UnsupportedOperationException("Not implemented yet");
+            if (key == null) {
+                throw new IllegalArgumentException("argument to delete() is null");
+            }
+
+            int i = hash(key);
+            st[i] = delete(st[i], key);
+
+            // Halve table size if average length of list <= 2 (Slide 21)
+            if (m > INIT_CAPACITY && n <= 2 * m) {
+                resize(m / 2);
+            }
+        }
+
+        // Recursive helper to remove key from linked list starting at node x
+        private Node delete(Node x, Key key) {
+            if (x == null) {
+                return null;
+            }
+            if (key.equals(x.key)) {
+                n--;
+                return x.next;
+            }
+            x.next = delete(x.next, key);
+            return x;
         }
 
         /**
@@ -204,14 +239,18 @@ public class HashTable {
          */
         @SuppressWarnings("unchecked")
         public Iterable<Key> keys() {
-            // TODO: Implement keys()
-            throw new UnsupportedOperationException("Not implemented yet");
+            List<Key> list = new ArrayList<>(n);
+            for (int i = 0; i < m; i++) {
+                for (Node x = st[i]; x != null; x = x.next) {
+                    list.add((Key) x.key);
+                }
+            }
+            return list;
         }
 
         @Override
         public Iterator<Key> iterator() {
-            // TODO: Implement iterator()
-            throw new UnsupportedOperationException("Not implemented yet");
+            return keys().iterator();
         }
     }
 
@@ -267,8 +306,7 @@ public class HashTable {
          * @return array index between 0 and m - 1
          */
         private int hash(Key key) {
-            // TODO: Implement hash(Key key)
-            throw new UnsupportedOperationException("Not implemented yet");
+            return (key.hashCode() & 0x7fffffff) % m;
         }
 
         /**
@@ -277,12 +315,15 @@ public class HashTable {
          * @param capacity the new table capacity
          */
         private void resize(int capacity) {
-            // TODO: Implement resize(int capacity)
-            // Steps:
-            // 1. Create LinearProbingHashST<Key, Value> temp = new LinearProbingHashST<>(capacity).
-            // 2. For each slot i = 0 .. m - 1: if keys[i] != null, call temp.put(keys[i], vals[i]).
-            // 3. Copy temp.keys, temp.vals, and temp.m to this instance.
-            throw new UnsupportedOperationException("Not implemented yet");
+            LinearProbingHashST<Key, Value> temp = new LinearProbingHashST<>(capacity);
+            for (int i = 0; i < m; i++) {
+                if (keys[i] != null) {
+                    temp.put(keys[i], vals[i]);
+                }
+            }
+            keys = temp.keys;
+            vals = temp.vals;
+            m    = temp.m;
         }
 
         /**
@@ -291,8 +332,7 @@ public class HashTable {
          * @return the number of key-value pairs
          */
         public int size() {
-            // TODO: Implement size()
-            throw new UnsupportedOperationException("Not implemented yet");
+            return n;
         }
 
         /**
@@ -301,8 +341,7 @@ public class HashTable {
          * @return {@code true} if empty, {@code false} otherwise
          */
         public boolean isEmpty() {
-            // TODO: Implement isEmpty()
-            throw new UnsupportedOperationException("Not implemented yet");
+            return size() == 0;
         }
 
         /**
@@ -313,25 +352,29 @@ public class HashTable {
          * @throws IllegalArgumentException if key is null
          */
         public boolean contains(Key key) {
-            // TODO: Implement contains(Key key)
-            throw new UnsupportedOperationException("Not implemented yet");
+            if (key == null) {
+                throw new IllegalArgumentException("argument to contains() is null");
+            }
+            return get(key) != null;
         }
 
         /**
          * Returns the value associated with the specified key (Slide 27 & 29).
-         *
-         * Steps:
-         * 1. Start at i = hash(key) and probe i = (i + 1) % m while keys[i] != null.
-         * 2. If key.equals(keys[i]), return vals[i] (search hit).
-         * 3. If an empty slot (keys[i] == null) is reached, return null (search miss).
          *
          * @param key the search key
          * @return the value associated with key, or null if not found
          * @throws IllegalArgumentException if key is null
          */
         public Value get(Key key) {
-            // TODO: Implement get(Key key)
-            throw new UnsupportedOperationException("Not implemented yet");
+            if (key == null) {
+                throw new IllegalArgumentException("argument to get() is null");
+            }
+            for (int i = hash(key); keys[i] != null; i = (i + 1) % m) {
+                if (key.equals(keys[i])) {
+                    return vals[i];
+                }
+            }
+            return null;
         }
 
         /**
@@ -339,20 +382,34 @@ public class HashTable {
          * Overwrites the old value if the key is already present.
          * Deletes the key if the specified value is null.
          *
-         * Steps:
-         * 1. Check for null key (throw IllegalArgumentException) and null val (call delete).
-         * 2. Double table size m if load factor n / m >= 1/2 (i.e., n >= m / 2) (Slide 34).
-         * 3. Probe starting at i = hash(key) with i = (i + 1) % m while keys[i] != null:
-         *    - If keys[i].equals(key), update vals[i] = val and return.
-         * 4. Found empty slot i: set keys[i] = key, vals[i] = val, and increment n.
-         *
          * @param key the key
          * @param val the value
          * @throws IllegalArgumentException if key is null
          */
         public void put(Key key, Value val) {
-            // TODO: Implement put(Key key, Value val)
-            throw new UnsupportedOperationException("Not implemented yet");
+            if (key == null) {
+                throw new IllegalArgumentException("first argument to put() is null");
+            }
+            if (val == null) {
+                delete(key);
+                return;
+            }
+
+            // Double table size if 50% full (N / M >= 1/2) (Slide 34)
+            if (n >= m / 2) {
+                resize(2 * m);
+            }
+
+            int i;
+            for (i = hash(key); keys[i] != null; i = (i + 1) % m) {
+                if (keys[i].equals(key)) {
+                    vals[i] = val;
+                    return;
+                }
+            }
+            keys[i] = key;
+            vals[i] = val;
+            n++;
         }
 
         /**
@@ -360,26 +417,45 @@ public class HashTable {
          * Note: Cannot simply set array entry to null because doing so would break search
          * for keys in the same cluster! Must rehash all subsequent keys in the cluster.
          *
-         * Steps:
-         * 1. Check if key is null; if !contains(key), return.
-         * 2. Find index i where key.equals(keys[i]).
-         * 3. Delete entry: keys[i] = null; vals[i] = null.
-         * 4. Rehash all keys in the same cluster to the right of i:
-         *    - Move to next slot: i = (i + 1) % m.
-         *    - While keys[i] != null:
-         *      + Save keyToRehash = keys[i] and valToRehash = vals[i].
-         *      + Set keys[i] = null; vals[i] = null; n--.
-         *      + Call put(keyToRehash, valToRehash).
-         *      + i = (i + 1) % m.
-         * 5. Decrement n.
-         * 6. Halve table size m if n > 0 and n <= m / 8 (Slide 34).
-         *
          * @param key the key to remove
          * @throws IllegalArgumentException if key is null
          */
         public void delete(Key key) {
-            // TODO: Implement delete(Key key)
-            throw new UnsupportedOperationException("Not implemented yet");
+            if (key == null) {
+                throw new IllegalArgumentException("argument to delete() is null");
+            }
+            if (!contains(key)) {
+                return;
+            }
+
+            // Find position i of key
+            int i = hash(key);
+            while (!key.equals(keys[i])) {
+                i = (i + 1) % m;
+            }
+
+            // Delete key and associated value
+            keys[i] = null;
+            vals[i] = null;
+
+            // Rehash all keys in same cluster to the right
+            i = (i + 1) % m;
+            while (keys[i] != null) {
+                Key   keyToRehash = keys[i];
+                Value valToRehash = vals[i];
+                keys[i] = null;
+                vals[i] = null;
+                n--;
+                put(keyToRehash, valToRehash);
+                i = (i + 1) % m;
+            }
+
+            n--;
+
+            // Halve size of array if it's 12.5% full or less (N / M <= 1/8) (Slide 34)
+            if (n > 0 && n <= m / 8) {
+                resize(m / 2);
+            }
         }
 
         /**
@@ -388,28 +464,30 @@ public class HashTable {
          * @return all keys in the symbol table
          */
         public Iterable<Key> keys() {
-            // TODO: Implement keys()
-            throw new UnsupportedOperationException("Not implemented yet");
+            List<Key> list = new ArrayList<>(n);
+            for (int i = 0; i < m; i++) {
+                if (keys[i] != null) {
+                    list.add(keys[i]);
+                }
+            }
+            return list;
         }
 
         @Override
         public Iterator<Key> iterator() {
-            // TODO: Implement iterator()
-            throw new UnsupportedOperationException("Not implemented yet");
+            return keys().iterator();
         }
     }
 
 
     // =========================================================================
-    // 3. MAIN METHOD (Test harness for verifying your implementations)
+    // 3. MAIN METHOD (Test harness for verifying the implementations)
     // =========================================================================
     public static void main(String[] args) {
-        System.out.println("HashTable Template Code - Ready for implementation!");
-        System.out.println("Uncomment the test cases below after completing all TODOs.");
+        System.out.println("===============================================================");
+        System.out.println("   DEMO: HASH TABLE IMPLEMENTATIONS (CHAPTER 3.4)");
+        System.out.println("===============================================================");
 
-        /*
-         * UNCOMMENT THE TEST CODE BELOW ONCE YOU HAVE IMPLEMENTED THE METHODS:
-         *
         // Standard trace sequence from Slide 17 & 42:
         // S E A R C H E X A M P L E
         String[] traceKeys = {"S", "E", "A", "R", "C", "H", "E", "X", "A", "M", "P", "L", "E"};
@@ -421,6 +499,11 @@ public class HashTable {
             scST.put(traceKeys[i], traceVals[i]);
         }
         System.out.println("Size: " + scST.size()); // expected: 10
+        System.out.print("Keys and values: ");
+        for (String s : scST.keys()) {
+            System.out.print(s + ":" + scST.get(s) + " ");
+        }
+        System.out.println();
         System.out.println("get('E'): " + scST.get("E")); // expected: 12
         System.out.println("get('A'): " + scST.get("A")); // expected: 8
         System.out.println("contains('X'): " + scST.contains("X")); // expected: true
@@ -435,6 +518,11 @@ public class HashTable {
             lpST.put(traceKeys[i], traceVals[i]);
         }
         System.out.println("Size: " + lpST.size()); // expected: 10
+        System.out.print("Keys and values: ");
+        for (String s : lpST.keys()) {
+            System.out.print(s + ":" + lpST.get(s) + " ");
+        }
+        System.out.println();
         System.out.println("get('E'): " + lpST.get("E")); // expected: 12
         System.out.println("get('A'): " + lpST.get("A")); // expected: 8
         System.out.println("contains('H'): " + lpST.contains("H")); // expected: true
@@ -443,7 +531,6 @@ public class HashTable {
         System.out.println("Size after deleting 'S': " + lpST.size()); // expected: 9
         System.out.println("contains('S'): " + lpST.contains("S")); // expected: false
         System.out.println("get('H') after deleting 'S': " + lpST.get("H")); // expected: 5
-        */
     }
 }
 
