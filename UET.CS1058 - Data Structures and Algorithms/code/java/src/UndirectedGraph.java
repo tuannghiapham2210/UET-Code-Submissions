@@ -3,6 +3,7 @@
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Deque;
 import java.util.List;
 import java.util.Queue;
@@ -18,7 +19,7 @@ import java.util.Scanner;
  * - Pass the Graph to a graph-processing routine (e.g., DepthFirstPaths, BreadthFirstPaths, CC).
  * - Query the graph-processing routine for information.
  *
- * This file provides templates for the core Chapter 4.1 classes:
+ * This file provides implementations for the core Chapter 4.1 classes:
  * 1. Graph              : Adjacency-list representation of an undirected graph
  * 2. DepthFirstPaths    : Depth-First Search (DFS) for single-source paths
  * 3. BreadthFirstPaths  : Breadth-First Search (BFS) for single-source shortest paths
@@ -74,13 +75,31 @@ public class UndirectedGraph {
          * - Followed by E pairs of integers (v, w) representing undirected edges
          *
          * @param in the input Scanner
+         * @throws IllegalArgumentException if in is null or format/values are invalid
          */
         @SuppressWarnings("unchecked")
         public Graph(Scanner in) {
-            // TODO: Implement Graph(Scanner in)
-            // Hint: Read V, initialize adj lists, read E, then read E pairs (v, w) and call addEdge(v, w).
-            this.V = 0;
-            throw new UnsupportedOperationException("Not implemented yet");
+            if (in == null) {
+                throw new IllegalArgumentException("argument is null");
+            }
+            this.V = in.nextInt();
+            if (this.V < 0) {
+                throw new IllegalArgumentException("Number of vertices must be non-negative");
+            }
+            this.adj = (List<Integer>[]) new List[this.V];
+            for (int v = 0; v < this.V; v++) {
+                adj[v] = new ArrayList<>();
+            }
+            int edges = in.nextInt();
+            if (edges < 0) {
+                throw new IllegalArgumentException("Number of edges must be non-negative");
+            }
+            this.E = 0;
+            for (int i = 0; i < edges; i++) {
+                int v = in.nextInt();
+                int w = in.nextInt();
+                addEdge(v, w);
+            }
         }
 
         /**
@@ -90,8 +109,9 @@ public class UndirectedGraph {
          * @throws IllegalArgumentException unless 0 <= v < V
          */
         private void validateVertex(int v) {
-            // TODO: Implement validateVertex(int v)
-            throw new UnsupportedOperationException("Not implemented yet");
+            if (v < 0 || v >= V) {
+                throw new IllegalArgumentException("vertex " + v + " is not between 0 and " + (V - 1));
+            }
         }
 
         /**
@@ -100,8 +120,7 @@ public class UndirectedGraph {
          * @return the number of vertices V
          */
         public int V() {
-            // TODO: Implement V()
-            throw new UnsupportedOperationException("Not implemented yet");
+            return V;
         }
 
         /**
@@ -110,8 +129,7 @@ public class UndirectedGraph {
          * @return the number of edges E
          */
         public int E() {
-            // TODO: Implement E()
-            throw new UnsupportedOperationException("Not implemented yet");
+            return E;
         }
 
         /**
@@ -123,8 +141,11 @@ public class UndirectedGraph {
          * @throws IllegalArgumentException unless both 0 <= v < V and 0 <= w < V
          */
         public void addEdge(int v, int w) {
-            // TODO: Implement addEdge(int v, int w)
-            throw new UnsupportedOperationException("Not implemented yet");
+            validateVertex(v);
+            validateVertex(w);
+            E++;
+            adj[v].add(w);
+            adj[w].add(v);
         }
 
         /**
@@ -135,8 +156,8 @@ public class UndirectedGraph {
          * @throws IllegalArgumentException unless 0 <= v < V
          */
         public Iterable<Integer> adj(int v) {
-            // TODO: Implement adj(int v)
-            throw new UnsupportedOperationException("Not implemented yet");
+            validateVertex(v);
+            return adj[v];
         }
 
         /**
@@ -147,8 +168,8 @@ public class UndirectedGraph {
          * @throws IllegalArgumentException unless 0 <= v < V
          */
         public int degree(int v) {
-            // TODO: Implement degree(int v)
-            throw new UnsupportedOperationException("Not implemented yet");
+            validateVertex(v);
+            return adj[v].size();
         }
 
         /**
@@ -158,8 +179,16 @@ public class UndirectedGraph {
          */
         @Override
         public String toString() {
-            // TODO: Implement toString()
-            throw new UnsupportedOperationException("Not implemented yet");
+            StringBuilder sb = new StringBuilder();
+            sb.append(V).append(" vertices, ").append(E).append(" edges\n");
+            for (int v = 0; v < V; v++) {
+                sb.append(v).append(": ");
+                for (int w : adj[v]) {
+                    sb.append(w).append(" ");
+                }
+                sb.append("\n");
+            }
+            return sb.toString();
         }
 
         // ---------------------------------------------------------------------
@@ -174,8 +203,11 @@ public class UndirectedGraph {
          * @return the degree of v
          */
         public static int degree(Graph G, int v) {
-            // TODO: Implement degree(Graph G, int v)
-            throw new UnsupportedOperationException("Not implemented yet");
+            int degree = 0;
+            for (int w : G.adj(v)) {
+                degree++;
+            }
+            return degree;
         }
 
         /**
@@ -185,8 +217,13 @@ public class UndirectedGraph {
          * @return maximum degree in G
          */
         public static int maxDegree(Graph G) {
-            // TODO: Implement maxDegree(Graph G)
-            throw new UnsupportedOperationException("Not implemented yet");
+            int max = 0;
+            for (int v = 0; v < G.V(); v++) {
+                if (degree(G, v) > max) {
+                    max = degree(G, v);
+                }
+            }
+            return max;
         }
 
         /**
@@ -196,8 +233,10 @@ public class UndirectedGraph {
          * @return average degree of G
          */
         public static double avgDegree(Graph G) {
-            // TODO: Implement avgDegree(Graph G)
-            throw new UnsupportedOperationException("Not implemented yet");
+            if (G.V() == 0) {
+                return 0.0;
+            }
+            return 2.0 * G.E() / G.V();
         }
 
         /**
@@ -208,8 +247,15 @@ public class UndirectedGraph {
          * @return number of self-loops
          */
         public static int numberOfSelfLoops(Graph G) {
-            // TODO: Implement numberOfSelfLoops(Graph G)
-            throw new UnsupportedOperationException("Not implemented yet");
+            int count = 0;
+            for (int v = 0; v < G.V(); v++) {
+                for (int w : G.adj(v)) {
+                    if (v == w) {
+                        count++;
+                    }
+                }
+            }
+            return count / 2;
         }
     }
 
@@ -240,27 +286,34 @@ public class UndirectedGraph {
          * @param s the source vertex
          */
         public DepthFirstPaths(Graph G, int s) {
-            // TODO: Initialize marked[], edgeTo[], set this.s = s, validate s, and call dfs(G, s)
             this.s = s;
-            throw new UnsupportedOperationException("Not implemented yet");
+            edgeTo = new int[G.V()];
+            marked = new boolean[G.V()];
+            validateVertex(s);
+            dfs(G, s);
+        }
+
+        private void validateVertex(int v) {
+            int V = marked.length;
+            if (v < 0 || v >= V) {
+                throw new IllegalArgumentException("vertex " + v + " is not between 0 and " + (V - 1));
+            }
         }
 
         /**
          * Recursive DFS starting from vertex v.
          *
-         * Steps:
-         * 1. Mark v as visited: marked[v] = true.
-         * 2. For each neighbor w in G.adj(v):
-         *    - If !marked[w]:
-         *      + Record edge: edgeTo[w] = v.
-         *      + Recurse: dfs(G, w).
-         *
          * @param G the graph
          * @param v the current vertex
          */
         private void dfs(Graph G, int v) {
-            // TODO: Implement dfs(Graph G, int v)
-            throw new UnsupportedOperationException("Not implemented yet");
+            marked[v] = true;
+            for (int w : G.adj(v)) {
+                if (!marked[w]) {
+                    edgeTo[w] = v;
+                    dfs(G, w);
+                }
+            }
         }
 
         /**
@@ -270,20 +323,27 @@ public class UndirectedGraph {
          * @return {@code true} if there is a path, {@code false} otherwise
          */
         public boolean hasPathTo(int v) {
-            // TODO: Implement hasPathTo(int v)
-            throw new UnsupportedOperationException("Not implemented yet");
+            validateVertex(v);
+            return marked[v];
         }
 
         /**
          * Returns a path between the source vertex s and vertex v, or null if no such path.
-         * Hint: Walk backwards from v to s using edgeTo[] and push onto a stack (Deque).
          *
          * @param v the target vertex
          * @return the sequence of vertices on an s-v path as an Iterable, or null if unreachable
          */
         public Iterable<Integer> pathTo(int v) {
-            // TODO: Implement pathTo(int v)
-            throw new UnsupportedOperationException("Not implemented yet");
+            validateVertex(v);
+            if (!hasPathTo(v)) {
+                return null;
+            }
+            Deque<Integer> path = new ArrayDeque<>();
+            for (int x = v; x != s; x = edgeTo[x]) {
+                path.push(x);
+            }
+            path.push(s);
+            return path;
         }
     }
 
@@ -316,32 +376,45 @@ public class UndirectedGraph {
          * @param s the source vertex
          */
         public BreadthFirstPaths(Graph G, int s) {
-            // TODO: Initialize marked[], edgeTo[], distTo[] (fill with INFINITY), set this.s = s, and call bfs(G, s)
             this.s = s;
-            throw new UnsupportedOperationException("Not implemented yet");
+            marked = new boolean[G.V()];
+            distTo = new int[G.V()];
+            edgeTo = new int[G.V()];
+            Arrays.fill(distTo, INFINITY);
+            validateVertex(s);
+            bfs(G, s);
+        }
+
+        private void validateVertex(int v) {
+            int V = marked.length;
+            if (v < 0 || v >= V) {
+                throw new IllegalArgumentException("vertex " + v + " is not between 0 and " + (V - 1));
+            }
         }
 
         /**
          * Iterative BFS starting from source vertex s using a FIFO queue.
          *
-         * Steps:
-         * 1. Create a Queue<Integer> q.
-         * 2. Set distTo[s] = 0, marked[s] = true, and enqueue s.
-         * 3. While queue is not empty:
-         *    - Dequeue vertex v.
-         *    - For each neighbor w in G.adj(v):
-         *      + If !marked[w]:
-         *        * edgeTo[w] = v
-         *        * distTo[w] = distTo[v] + 1
-         *        * marked[w] = true
-         *        * enqueue w
-         *
          * @param G the graph
          * @param s the source vertex
          */
         private void bfs(Graph G, int s) {
-            // TODO: Implement bfs(Graph G, int s)
-            throw new UnsupportedOperationException("Not implemented yet");
+            Queue<Integer> q = new ArrayDeque<>();
+            distTo[s] = 0;
+            marked[s] = true;
+            q.offer(s);
+
+            while (!q.isEmpty()) {
+                int v = q.poll();
+                for (int w : G.adj(v)) {
+                    if (!marked[w]) {
+                        edgeTo[w] = v;
+                        distTo[w] = distTo[v] + 1;
+                        marked[w] = true;
+                        q.offer(w);
+                    }
+                }
+            }
         }
 
         /**
@@ -351,8 +424,8 @@ public class UndirectedGraph {
          * @return {@code true} if there is a path, {@code false} otherwise
          */
         public boolean hasPathTo(int v) {
-            // TODO: Implement hasPathTo(int v)
-            throw new UnsupportedOperationException("Not implemented yet");
+            validateVertex(v);
+            return marked[v];
         }
 
         /**
@@ -362,8 +435,8 @@ public class UndirectedGraph {
          * @return the shortest distance from s to v, or Integer.MAX_VALUE if unreachable
          */
         public int distTo(int v) {
-            // TODO: Implement distTo(int v)
-            throw new UnsupportedOperationException("Not implemented yet");
+            validateVertex(v);
+            return distTo[v];
         }
 
         /**
@@ -373,8 +446,16 @@ public class UndirectedGraph {
          * @return the sequence of vertices on a shortest s-v path as an Iterable, or null if unreachable
          */
         public Iterable<Integer> pathTo(int v) {
-            // TODO: Implement pathTo(int v)
-            throw new UnsupportedOperationException("Not implemented yet");
+            validateVertex(v);
+            if (!hasPathTo(v)) {
+                return null;
+            }
+            Deque<Integer> path = new ArrayDeque<>();
+            for (int x = v; distTo[x] != 0; x = edgeTo[x]) {
+                path.push(x);
+            }
+            path.push(s);
+            return path;
         }
     }
 
@@ -404,18 +485,26 @@ public class UndirectedGraph {
         /**
          * Computes the connected components of the undirected graph G.
          *
-         * Steps:
-         * 1. Initialize marked[], id[], size[] of length G.V().
-         * 2. For each vertex v = 0 .. G.V() - 1:
-         *    - If !marked[v]:
-         *      + Run dfs(G, v) to label all vertices reachable from v with component id = count.
-         *      + Increment count.
-         *
          * @param G the undirected graph
          */
         public CC(Graph G) {
-            // TODO: Implement CC(Graph G)
-            throw new UnsupportedOperationException("Not implemented yet");
+            marked = new boolean[G.V()];
+            id = new int[G.V()];
+            size = new int[G.V()];
+            count = 0;
+            for (int v = 0; v < G.V(); v++) {
+                if (!marked[v]) {
+                    dfs(G, v);
+                    count++;
+                }
+            }
+        }
+
+        private void validateVertex(int v) {
+            int V = marked.length;
+            if (v < 0 || v >= V) {
+                throw new IllegalArgumentException("vertex " + v + " is not between 0 and " + (V - 1));
+            }
         }
 
         /**
@@ -425,8 +514,14 @@ public class UndirectedGraph {
          * @param v the current vertex
          */
         private void dfs(Graph G, int v) {
-            // TODO: Implement dfs(Graph G, int v)
-            throw new UnsupportedOperationException("Not implemented yet");
+            marked[v] = true;
+            id[v] = count;
+            size[count]++;
+            for (int w : G.adj(v)) {
+                if (!marked[w]) {
+                    dfs(G, w);
+                }
+            }
         }
 
         /**
@@ -436,8 +531,8 @@ public class UndirectedGraph {
          * @return component id (between 0 and count() - 1)
          */
         public int id(int v) {
-            // TODO: Implement id(int v)
-            throw new UnsupportedOperationException("Not implemented yet");
+            validateVertex(v);
+            return id[v];
         }
 
         /**
@@ -447,8 +542,8 @@ public class UndirectedGraph {
          * @return size of the component containing v
          */
         public int size(int v) {
-            // TODO: Implement size(int v)
-            throw new UnsupportedOperationException("Not implemented yet");
+            validateVertex(v);
+            return size[id[v]];
         }
 
         /**
@@ -457,8 +552,7 @@ public class UndirectedGraph {
          * @return number of connected components
          */
         public int count() {
-            // TODO: Implement count()
-            throw new UnsupportedOperationException("Not implemented yet");
+            return count;
         }
 
         /**
@@ -469,8 +563,9 @@ public class UndirectedGraph {
          * @return {@code true} if v and w are connected, {@code false} otherwise
          */
         public boolean connected(int v, int w) {
-            // TODO: Implement connected(int v, int w)
-            throw new UnsupportedOperationException("Not implemented yet");
+            validateVertex(v);
+            validateVertex(w);
+            return id[v] == id[w];
         }
     }
 
@@ -497,8 +592,21 @@ public class UndirectedGraph {
          * @param G the graph
          */
         public Bipartite(Graph G) {
-            // TODO: Initialize arrays, set isBipartite = true, and run dfs on each unmarked vertex
-            throw new UnsupportedOperationException("Not implemented yet");
+            isBipartite = true;
+            color = new boolean[G.V()];
+            marked = new boolean[G.V()];
+            for (int v = 0; v < G.V(); v++) {
+                if (!marked[v]) {
+                    dfs(G, v);
+                }
+            }
+        }
+
+        private void validateVertex(int v) {
+            int V = marked.length;
+            if (v < 0 || v >= V) {
+                throw new IllegalArgumentException("vertex " + v + " is not between 0 and " + (V - 1));
+            }
         }
 
         /**
@@ -509,8 +617,18 @@ public class UndirectedGraph {
          * @param v the current vertex
          */
         private void dfs(Graph G, int v) {
-            // TODO: Implement dfs(Graph G, int v)
-            throw new UnsupportedOperationException("Not implemented yet");
+            marked[v] = true;
+            for (int w : G.adj(v)) {
+                if (!isBipartite) {
+                    return;
+                }
+                if (!marked[w]) {
+                    color[w] = !color[v];
+                    dfs(G, w);
+                } else if (color[w] == color[v]) {
+                    isBipartite = false;
+                }
+            }
         }
 
         /**
@@ -519,8 +637,7 @@ public class UndirectedGraph {
          * @return {@code true} if bipartite, {@code false} otherwise
          */
         public boolean isBipartite() {
-            // TODO: Implement isBipartite()
-            throw new UnsupportedOperationException("Not implemented yet");
+            return isBipartite;
         }
 
         /**
@@ -531,8 +648,11 @@ public class UndirectedGraph {
          * @throws UnsupportedOperationException if this graph is not bipartite
          */
         public boolean color(int v) {
-            // TODO: Implement color(int v)
-            throw new UnsupportedOperationException("Not implemented yet");
+            validateVertex(v);
+            if (!isBipartite) {
+                throw new UnsupportedOperationException("graph is not bipartite");
+            }
+            return color[v];
         }
     }
 
@@ -543,6 +663,7 @@ public class UndirectedGraph {
 
     /**
      * Determines whether an undirected graph G has a cycle using DFS.
+     * Handles self-loops, parallel edges, and general cycles.
      *
      * Performance: O(V + E)
      */
@@ -553,35 +674,86 @@ public class UndirectedGraph {
 
         /**
          * Determines whether the undirected graph G has a cycle and, if so, finds such a cycle.
-         * Note: Also handle self-loops and parallel edges if desired, or assume simple graph.
          *
          * @param G the undirected graph
          */
         public Cycle(Graph G) {
-            // TODO: Initialize arrays and run dfs(G, -1, v) on each unmarked vertex v
-            throw new UnsupportedOperationException("Not implemented yet");
+            if (hasSelfLoop(G)) {
+                return;
+            }
+            if (hasParallelEdges(G)) {
+                return;
+            }
+            marked = new boolean[G.V()];
+            edgeTo = new int[G.V()];
+            for (int v = 0; v < G.V(); v++) {
+                if (!marked[v]) {
+                    dfs(G, -1, v);
+                }
+            }
+        }
+
+        // Checks if graph has a self-loop v-v
+        private boolean hasSelfLoop(Graph G) {
+            for (int v = 0; v < G.V(); v++) {
+                for (int w : G.adj(v)) {
+                    if (v == w) {
+                        cycle = new ArrayDeque<>();
+                        cycle.push(v);
+                        cycle.push(v);
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        // Checks if graph has two parallel edges between the same pair of vertices
+        private boolean hasParallelEdges(Graph G) {
+            marked = new boolean[G.V()];
+            for (int v = 0; v < G.V(); v++) {
+                for (int w : G.adj(v)) {
+                    if (marked[w]) {
+                        cycle = new ArrayDeque<>();
+                        cycle.push(v);
+                        cycle.push(w);
+                        cycle.push(v);
+                        return true;
+                    }
+                    marked[w] = true;
+                }
+                for (int w : G.adj(v)) {
+                    marked[w] = false;
+                }
+            }
+            return false;
         }
 
         /**
          * Recursive DFS to detect a cycle.
-         *
-         * Steps:
-         * 1. Mark v as visited.
-         * 2. For each neighbor w in G.adj(v):
-         *    - Short-circuit if cycle already found (cycle != null).
-         *    - If !marked[w]:
-         *      + edgeTo[w] = v;
-         *      + dfs(G, v, w);
-         *    - Else if w != u (visited neighbor other than immediate parent u):
-         *      + Cycle found! Trace back from v to w using edgeTo[] and store in cycle.
          *
          * @param G the graph
          * @param u the parent vertex from which DFS arrived at v (-1 for root)
          * @param v the current vertex
          */
         private void dfs(Graph G, int u, int v) {
-            // TODO: Implement dfs(Graph G, int u, int v)
-            throw new UnsupportedOperationException("Not implemented yet");
+            marked[v] = true;
+            for (int w : G.adj(v)) {
+                if (cycle != null) {
+                    return;
+                }
+                if (!marked[w]) {
+                    edgeTo[w] = v;
+                    dfs(G, v, w);
+                } else if (w != u) {
+                    cycle = new ArrayDeque<>();
+                    for (int x = v; x != w; x = edgeTo[x]) {
+                        cycle.push(x);
+                    }
+                    cycle.push(w);
+                    cycle.push(v);
+                }
+            }
         }
 
         /**
@@ -590,8 +762,7 @@ public class UndirectedGraph {
          * @return {@code true} if the graph has a cycle, {@code false} otherwise
          */
         public boolean hasCycle() {
-            // TODO: Implement hasCycle()
-            throw new UnsupportedOperationException("Not implemented yet");
+            return cycle != null;
         }
 
         /**
@@ -600,8 +771,7 @@ public class UndirectedGraph {
          * @return a cycle as an Iterable of vertices, or null if no cycle exists
          */
         public Iterable<Integer> cycle() {
-            // TODO: Implement cycle()
-            throw new UnsupportedOperationException("Not implemented yet");
+            return cycle;
         }
     }
 
@@ -610,12 +780,10 @@ public class UndirectedGraph {
     // 7. MAIN METHOD (Test harness using tinyG.txt from Sedgewick & Wayne)
     // =========================================================================
     public static void main(String[] args) {
-        System.out.println("UndirectedGraph Template Code - Ready for implementation!");
-        System.out.println("Uncomment the test cases below after completing all TODOs.");
+        System.out.println("===============================================================");
+        System.out.println("   DEMO: UNDIRECTED GRAPHS IMPLEMENTATION (CHAPTER 4.1)");
+        System.out.println("===============================================================");
 
-        /*
-         * UNCOMMENT THE TEST CODE BELOW ONCE YOU HAVE IMPLEMENTED THE METHODS:
-         *
         // Classic tinyG.txt from Algorithms, 4th Edition (13 vertices, 13 edges, 3 components):
         // Component 0: {0, 1, 2, 3, 4, 5, 6}
         // Component 1: {7, 8}
@@ -630,10 +798,10 @@ public class UndirectedGraph {
         }
 
         System.out.println("\n--- 1. Graph Representation & Utilities ---");
-        System.out.println(G);
-        System.out.println("degree(0): " + Graph.degree(G, 0));       // expected: 4
-        System.out.println("maxDegree: " + Graph.maxDegree(G));       // expected: 4
-        System.out.printf("avgDegree: %.2f%n", Graph.avgDegree(G));   // expected: 2.00
+        System.out.print(G);
+        System.out.println("degree(0): " + Graph.degree(G, 0));         // expected: 4
+        System.out.println("maxDegree: " + Graph.maxDegree(G));         // expected: 4
+        System.out.printf("avgDegree: %.2f%n", Graph.avgDegree(G));     // expected: 2.00
         System.out.println("selfLoops: " + Graph.numberOfSelfLoops(G)); // expected: 0
 
         System.out.println("\n--- 2. DepthFirstPaths (source = 0) ---");
@@ -666,18 +834,27 @@ public class UndirectedGraph {
 
         System.out.println("\n--- 4. Connected Components (CC) ---");
         CC cc = new CC(G);
-        System.out.println("Number of components: " + cc.count()); // expected: 3
-        System.out.println("connected(0, 4): " + cc.connected(0, 4)); // expected: true
-        System.out.println("connected(0, 7): " + cc.connected(0, 7)); // expected: false
-        System.out.println("size of component containing 9: " + cc.size(9)); // expected: 4
+        System.out.println("Number of components: " + cc.count());            // expected: 3
+        System.out.println("connected(0, 4): " + cc.connected(0, 4));         // expected: true
+        System.out.println("connected(0, 7): " + cc.connected(0, 7));         // expected: false
+        System.out.println("size of component containing 9: " + cc.size(9));  // expected: 4
 
         System.out.println("\n--- 5. Bipartite Check ---");
         Bipartite bp = new Bipartite(G);
-        System.out.println("isBipartite(tinyG): " + bp.isBipartite()); // expected: false (cycle 0-5-4-6-0 or 9-11-12-9)
+        System.out.println("isBipartite(tinyG): " + bp.isBipartite());        // expected: false
+
+        // Test a bipartite graph (square cycle 0-1-2-3-0)
+        Graph bipG = new Graph(4);
+        bipG.addEdge(0, 1);
+        bipG.addEdge(1, 2);
+        bipG.addEdge(2, 3);
+        bipG.addEdge(3, 0);
+        Bipartite bp2 = new Bipartite(bipG);
+        System.out.println("isBipartite(C4): " + bp2.isBipartite());          // expected: true
 
         System.out.println("\n--- 6. Cycle Detection ---");
         Cycle finder = new Cycle(G);
-        System.out.println("hasCycle(tinyG): " + finder.hasCycle()); // expected: true
+        System.out.println("hasCycle(tinyG): " + finder.hasCycle());          // expected: true
         if (finder.hasCycle()) {
             System.out.print("Cycle found: ");
             for (int v : finder.cycle()) {
@@ -685,7 +862,6 @@ public class UndirectedGraph {
             }
             System.out.println();
         }
-        */
     }
 }
 
